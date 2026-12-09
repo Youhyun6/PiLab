@@ -7,8 +7,8 @@
   <meta name="description" content="실을 뽑고, 원을 만들고, 직접 재 보는 수학 실험실.">
   <title>PiLab · Pi 발견하기</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=20261208.2">
-  <script type="module" src="./src/app.js?v=20261208.2"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261209.2">
+  <script type="module" src="./src/app.js?v=20261209.2"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -34,13 +34,17 @@
       <li data-step="3">지름 재기</li>
       <li data-step="4">기록하기</li>
     </ol>
+    <button id="open-pi" class="pi-button header-pi-button" data-open-pi aria-haspopup="dialog" aria-controls="pi-dialog">π 값</button>
     <button class="icon-button help-button" id="help-button" aria-label="사용 방법">?</button>
   </header>
 
   <main data-panel="experiment">
-    <div class="mobile-tabs" role="tablist" aria-label="실험과 기록 전환">
-      <button id="experiment-tab" role="tab" aria-selected="true" aria-controls="workbench" data-panel-target="experiment">실험</button>
-      <button id="notebook-tab" role="tab" aria-selected="false" aria-controls="notebook" tabindex="-1" data-panel-target="notebook">관찰 기록 <span id="mobile-count">0</span></button>
+    <div class="mobile-navigation">
+      <div class="mobile-tabs" role="tablist" aria-label="실험과 기록 전환">
+        <button id="experiment-tab" role="tab" aria-selected="true" aria-controls="workbench" data-panel-target="experiment">실험</button>
+        <button id="notebook-tab" role="tab" aria-selected="false" aria-controls="notebook" tabindex="-1" data-panel-target="notebook">관찰 기록 <span id="mobile-count">0</span></button>
+      </div>
+      <button id="open-pi-mobile" class="pi-button" data-open-pi aria-haspopup="dialog" aria-controls="pi-dialog">π 값</button>
     </div>
     <div class="lab-layout">
       <nav class="toolbar" aria-label="실험 도구">
@@ -180,6 +184,15 @@
     <div id="rule-reveal" class="rule-reveal" hidden tabindex="-1"></div>
   </dialog>
   <dialog id="confirm-dialog"><form method="dialog"><h2 id="confirm-title"></h2><p id="confirm-description"></p><div class="dialog-actions"><button class="secondary-button" value="cancel">취소</button><button class="primary-button" value="confirm" id="confirm-action">지우기</button></div></form></dialog>
+  <dialog id="pi-dialog" aria-labelledby="pi-title">
+    <div class="dialog-heading"><h2 id="pi-title">끝없이 이어지는 π</h2><button id="pi-close" class="icon-button" aria-label="π 값 닫기"><svg><use href="#icon-close"/></svg></button></div>
+    <p>π(파이)는 소수점 아래 숫자가 <strong>끝없이 이어져요.</strong></p>
+    <p>또 0.333…처럼 같은 숫자나 숫자 묶음이 끝없이 되풀이되지도 않아요. 이런 수를 <strong>무리수</strong>라고 해요.</p>
+    <div class="pi-number-card">
+      <h3 id="pi-digits-label">π 소수점 아래 100자리</h3>
+      <p id="pi-digits">3.1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679…</p>
+    </div>
+  </dialog>
   <dialog id="help-dialog" aria-labelledby="help-title">
     <div class="dialog-heading"><h2 id="help-title">이렇게 해 보세요</h2><button class="icon-button" id="help-close" aria-label="사용 방법 닫기"><svg><use href="#icon-close"/></svg></button></div>
     <ol class="help-steps"><li>실을 뽑고 잘라요.</li><li>원으로 만들어요.</li><li>자로 지름을 재요. 큰 숫자가 측정값이에요.</li><li>원주 ÷ 지름을 계산하고 기록해요.</li></ol>

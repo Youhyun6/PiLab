@@ -169,6 +169,19 @@ try:
         check('3.14159' not in page.locator('body').inner_text() and '원주율' not in page.locator('body').inner_text(), 'Discovery answer is not visible before explicit reveal')
         check(page.evaluate('document.documentElement.scrollHeight <= innerHeight'), 'Desktop experiment fits one viewport without page scrolling')
         page.screenshot(path=str(RESULTS / 'desktop-initial.png'), full_page=True)
+        record_step = page.locator('[data-step="4"]').bounding_box()
+        pi_button = page.locator('#open-pi').bounding_box()
+        check(pi_button['x'] >= record_step['x'] + record_step['width'] and abs(pi_button['y'] - record_step['y']) < 8, 'Pi button sits beside the recording step')
+        page.locator('#open-pi').focus()
+        page.keyboard.press('Enter')
+        check(page.locator('#pi-dialog').is_visible() and '무리수' in page.locator('#pi-dialog').inner_text(), 'Keyboard opens an elementary explanation of irrational pi')
+        pi_digits = page.locator('#pi-digits').inner_text()
+        expected_pi = '3.1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679'
+        check(pi_digits == expected_pi + '…' and len(pi_digits.split('.')[1][:-1]) == 100, 'Pi shows exactly the first 100 decimal digits followed by an ellipsis')
+        page.screenshot(path=str(RESULTS / 'pi-desktop.png'), full_page=True)
+        page.locator('#pi-close').click()
+        page.wait_for_function('document.activeElement.id === "open-pi"')
+        check(page.locator('#pi-dialog').is_hidden() and '3.14159' not in page.locator('body').inner_text(), 'Closing pi returns focus to its button and hides the number again')
         page.locator('#open-discovery').click()
         check(page.locator('#discovery-pending').is_visible() and page.locator('#rule-reveal').is_hidden(), 'Visible discovery button explains missing observations without revealing the rule')
         page.locator('#discovery-continue').click()
@@ -339,6 +352,17 @@ try:
         new_box = page.locator('#calculator').bounding_box()
         check(new_box['x'] < old_box['x'] - 50, 'Floating calculator can be repositioned')
         page.screenshot(path=str(RESULTS / 'desktop-calculator.png'), full_page=True)
+        snapshot = '''() => ({path:document.querySelector('#thread-path').getAttribute('d'),
+          ruler:document.querySelector('#ruler-layer').getAttribute('transform'),
+          measurement:document.querySelector('#measurement-output').textContent,
+          calculation:document.querySelector('#calculator-result').textContent,
+          stage:document.querySelector('#stage-badge').textContent,
+          records:localStorage.getItem('pilab.notebook.v1')})'''
+        before_pi = page.evaluate(snapshot)
+        page.locator('#open-pi').click()
+        page.keyboard.press('Escape')
+        page.wait_for_function('!document.querySelector("#pi-dialog").open && document.activeElement.id === "open-pi"')
+        check(page.evaluate(snapshot) == before_pi and page.locator('#calculator').is_visible(), 'Escape closes pi without changing the running experiment, calculator, or saved observations')
         page.locator('#calculator-close').click()
         check(page.locator('#calculator').is_hidden(), 'Calculator closes')
         page.locator('#help-button').click()
@@ -577,6 +601,11 @@ try:
         check(phone.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Mobile layout has no page-level horizontal overflow')
         check(phone.evaluate('document.documentElement.scrollHeight <= innerHeight'), 'Mobile experiment fits one viewport')
         phone.screenshot(path=str(RESULTS / 'mobile-initial.png'), full_page=True)
+        phone.locator('#open-pi-mobile').tap()
+        check(phone.locator('#pi-dialog').is_visible() and phone.locator('#pi-digits').inner_text() == expected_pi + '…', 'Mobile pi button opens the same complete number using touch')
+        phone.screenshot(path=str(RESULTS / 'pi-mobile.png'), full_page=True)
+        phone.locator('#pi-close').tap()
+        check(phone.locator('#workbench').is_visible() and phone.locator('#notebook').is_hidden(), 'Closing pi on mobile keeps the experiment tab selected')
         phone.locator('#thread-length').fill('5')
         phone.locator('#main-action').click()
         phone.locator('#main-action').click()
@@ -635,6 +664,11 @@ try:
             check(responsive.evaluate('document.documentElement.scrollHeight <= innerHeight'), f'One-page layout at {width}px')
             if width == 768:
                 responsive.screenshot(path=str(RESULTS / 'tablet-initial.png'), full_page=True)
+            responsive.locator('[data-open-pi]:visible').click()
+            check(responsive.locator('#pi-dialog').evaluate('(dialog)=>dialog.scrollWidth <= dialog.clientWidth && dialog.getBoundingClientRect().right <= innerWidth') and responsive.locator('#pi-digits').evaluate('(p)=>p.scrollWidth <= p.clientWidth'), f'Pi explanation and all digits wrap without horizontal scrolling at {width}px')
+            if width == 320:
+                responsive.screenshot(path=str(RESULTS / 'pi-small-mobile.png'), full_page=True)
+            responsive.locator('#pi-close').click()
             responsive.close()
         check(not errors, f'No browser runtime errors: {errors}')
         browser.close()

@@ -1,4 +1,4 @@
-import { PX_PER_CM, RULER_LENGTH, CIRCLE_CENTER, clamp, cmToPx, pxToCm, roundTo, formatMeasurement, svgPoint, toRulerLocal, constrainRuler, rulerCircleIntersections, snapMarkerToCircle, snapRulerToCenter } from './math.js?v=20261208.2';
+import { PX_PER_CM, RULER_LENGTH, CIRCLE_CENTER, clamp, cmToPx, pxToCm, roundTo, formatMeasurement, svgPoint, toRulerLocal, constrainRuler, rulerCircleIntersections, snapMarkerToCircle, snapRulerToCenter } from './math.js?v=20261209.2';
 
 export function createRuler(svg, { onMeasure, hasCircle, getCircle, onChange = () => {} }) {
   const layer = document.querySelector('#ruler-layer');

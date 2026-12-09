@@ -1,9 +1,9 @@
-import { createThread } from './thread.js?v=20261208.2';
-import { createRuler } from './ruler.js?v=20261208.2';
-import { createCalculator } from './calculator.js?v=20261208.2';
-import { createNotebook } from './notebook.js?v=20261208.2';
-import { createDiscovery } from './discovery.js?v=20261208.2';
-import { CIRCLE_CENTER, DEFAULT_LENGTH, radiusFromLength, validObservation } from './math.js?v=20261208.2';
+import { createThread } from './thread.js?v=20261209.2';
+import { createRuler } from './ruler.js?v=20261209.2';
+import { createCalculator } from './calculator.js?v=20261209.2';
+import { createNotebook } from './notebook.js?v=20261209.2';
+import { createDiscovery } from './discovery.js?v=20261209.2';
+import { CIRCLE_CENTER, DEFAULT_LENGTH, radiusFromLength, validObservation } from './math.js?v=20261209.2';
 
 const $ = selector => document.querySelector(selector);
 const state = { tool: 'thread', phase: 'pull', step: 'measure', pulled: false, measured: false, calculated: false, experiment: 1, completed: 0 };
@@ -268,6 +268,17 @@ document.querySelectorAll('[data-panel-target]').forEach(button => {
     setPanel(next);
     document.querySelector(`[data-panel-target="${next}"]`).focus();
   });
+});
+const piDialog = $('#pi-dialog');
+let piOpener;
+document.querySelectorAll('[data-open-pi]').forEach(button => button.addEventListener('click', () => {
+  piOpener = button;
+  piDialog.showModal();
+}));
+$('#pi-close').addEventListener('click', () => piDialog.close());
+piDialog.addEventListener('close', () => {
+  const opener = piOpener?.getClientRects().length ? piOpener : [...document.querySelectorAll('[data-open-pi]')].find(button => button.getClientRects().length);
+  opener?.focus({ preventScroll: true });
 });
 $('#help-button').addEventListener('click', () => $('#help-dialog').showModal());
 $('#help-dialog').setAttribute('aria-labelledby', 'help-title');

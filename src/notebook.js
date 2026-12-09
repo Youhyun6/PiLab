@@ -1,4 +1,4 @@
-import { validObservation } from './math.js?v=20261208.2';
+import { validObservation } from './math.js?v=20261209.2';
 
 const STORAGE_KEY = 'pilab.notebook.v1';
 const blankRow = () => ({ circumference: '', diameter: '', ratio: '' });

@@ -1,4 +1,4 @@
-import { calculate, clamp } from './math.js?v=20261208.2';
+import { calculate, clamp } from './math.js?v=20261209.2';
 
 export function createCalculator({ onClose, getMeasuredValue, getCircumference, onChange = () => {} }) {
   const panel = document.querySelector('#calculator');

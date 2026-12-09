@@ -76,7 +76,8 @@ export function createDiscovery({ getRecords, onContinue }) {
       </svg>
       <p>원을 크게 만들면 원주와 지름이 <strong>같은 비율로</strong> 커져요. 그래서 <strong>원주 ÷ 지름</strong>은 원의 크기와 관계없이 일정해요.</p>
       <div class="formula">원주 ÷ 지름 = 원주율<br><strong>π = 3.14159265…</strong></div>
-      <p>이 일정한 값을 <strong>원주율</strong>이라고 해요. 기호 <strong>π</strong>를 쓰고 <strong>‘파이’</strong>라고 읽어요. 계산할 때는 보통 <strong>3.14</strong>로 나타내요.</p>`;
+      <p>이 일정한 값을 <strong>원주율</strong>이라고 해요. 기호 <strong>π</strong>를 쓰고 <strong>‘파이’</strong>라고 읽어요. 계산할 때는 보통 <strong>3.14</strong>로 나타내요.</p>
+      <p>측정이나 반올림 때문에 약간의 오차가 생길 수 있어요.</p>`;
     reveal.hidden = false;
     reveal.focus({ preventScroll: true });
     dialog.scrollTop = 0;
