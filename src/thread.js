@@ -1,5 +1,5 @@
-import { PX_PER_CM, THREAD_START, MIN_LENGTH, MAX_LENGTH, DEFAULT_LENGTH, cmToPx, pxToCm, clamp, roundTo, svgPoint, threadArc } from './math.js?v=20261209.2';
-import { animate } from './animation.js?v=20261209.2';
+import { PX_PER_CM, THREAD_START, MIN_LENGTH, MAX_LENGTH, DEFAULT_LENGTH, cmToPx, pxToCm, clamp, roundTo, svgPoint, threadArc } from './math.js?v=20261214.1';
+import { animate } from './animation.js?v=20261214.1';
 
 export function createThread(svg, { onLengthChange, onCircleReady }) {
   const path = document.querySelector('#thread-path');

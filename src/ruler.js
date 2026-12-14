@@ -1,4 +1,4 @@
-import { PX_PER_CM, RULER_LENGTH, CIRCLE_CENTER, clamp, cmToPx, pxToCm, roundTo, formatMeasurement, svgPoint, toRulerLocal, constrainRuler, rulerCircleIntersections, snapMarkerToCircle, snapRulerToCenter } from './math.js?v=20261209.2';
+import { PX_PER_CM, RULER_LENGTH, CIRCLE_CENTER, clamp, cmToPx, pxToCm, roundTo, formatMeasurement, svgPoint, toRulerLocal, constrainRuler, rulerCircleIntersections, snapMarkerToCircle, snapRulerToCenter } from './math.js?v=20261214.1';
 
 export function createRuler(svg, { onMeasure, hasCircle, getCircle, onChange = () => {} }) {
   const layer = document.querySelector('#ruler-layer');
@@ -13,6 +13,7 @@ export function createRuler(svg, { onMeasure, hasCircle, getCircle, onChange = (
   const canvas = document.querySelector('#canvas-wrap');
   const guidance = document.querySelector('#ruler-guidance');
   const snapInput = document.querySelector('#ruler-snap');
+  const settings = document.querySelector('#ruler-settings');
   let drag = null;
   let keyboardDraft = null;
   const width = cmToPx(RULER_LENGTH);
@@ -241,7 +242,18 @@ export function createRuler(svg, { onMeasure, hasCircle, getCircle, onChange = (
     Object.assign(state, { x: circle.x - circle.radius - 28, y: circle.y + circle.radius + 52, angle: 0, a: 0, b: 1, measured: false });
     render();
   }
-  function reset() { hide(); keyboardDraft = null; Object.assign(state, { x: 305, y: 365, angle: 0, a: 0, b: 1, measured: false }); render(); }
+  function reset(restoreDefaults = false) {
+    hide();
+    keyboardDraft = null;
+    aInput.removeAttribute('aria-invalid');
+    bInput.removeAttribute('aria-invalid');
+    if (restoreDefaults) {
+      snapInput.checked = snapInput.defaultChecked;
+      settings.open = false;
+    }
+    Object.assign(state, { x: 305, y: 365, angle: 0, a: 0, b: 1, measured: false });
+    render();
+  }
   new ResizeObserver(positionBubble).observe(canvas);
   render();
   return {

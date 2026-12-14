@@ -1,4 +1,4 @@
-import { calculate, clamp } from './math.js?v=20261209.2';
+import { calculate, clamp } from './math.js?v=20261214.1';
 
 export function createCalculator({ onClose, getMeasuredValue, getCircumference, onChange = () => {} }) {
   const panel = document.querySelector('#calculator');
@@ -144,7 +144,15 @@ export function createCalculator({ onClose, getMeasuredValue, getCircumference, 
     show, hide, refreshMeasurement,
     getResult: () => finished ? Number(lastResult) : null,
     evaluate: () => enter('='),
-    reset: () => { hide(false); enter('C'); },
+    reset(restoreDefaults = false) {
+      if (restoreDefaults) {
+        panel.scrollTop = 0;
+        panel.style.removeProperty('left');
+        panel.style.removeProperty('top');
+      }
+      hide(false);
+      enter('C');
+    },
     isVisible: () => !panel.hidden
   };
 }

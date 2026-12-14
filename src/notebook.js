@@ -1,6 +1,5 @@
-import { validObservation } from './math.js?v=20261209.2';
+import { validObservation } from './math.js?v=20261214.1';
 
-const STORAGE_KEY = 'pilab.notebook.v1';
 const blankRow = () => ({ circumference: '', diameter: '', ratio: '' });
 const fields = { circumference: '원주', diameter: '지름', ratio: '원주 나누기 지름' };
 
@@ -8,24 +7,11 @@ export function createNotebook({ onChange, confirmAction }) {
   const tbody = document.querySelector('#observations');
   const error = document.querySelector('#notebook-error');
   const reflection = document.querySelector('#reflection');
-  let rows = [blankRow(), blankRow(), blankRow()];
+  let rows;
   let experimentRow = null;
   try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (stored && Array.isArray(stored.rows) && stored.rows.length <= 200) {
-      rows = stored.rows.map(row => Object.fromEntries(Object.keys(fields).map(key => [key, typeof row?.[key] === 'string' ? row[key].slice(0, 24) : ''])));
-      reflection.value = typeof stored.reflection === 'string' ? stored.reflection.slice(0, 5000) : '';
-    }
-  } catch { /* A missing, blocked, or old browser store must never prevent learning. */ }
-  function save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ rows, reflection: reflection.value })); }
-    catch {
-      const status = document.querySelector('#storage-status');
-      status.textContent = '저장 안 됨';
-      status.classList.add('error');
-      status.title = '자동 저장이 막혀 있어요. 창을 닫기 전에 기록을 따로 적어 주세요.';
-    }
-  }
+    localStorage.removeItem('pilab.notebook.v1');
+  } catch { /* Storage may be blocked by the browser. */ }
   function notify() {
     const completed = rows.filter(row => Object.values(row).every(validObservation)).length;
     document.querySelector('#completion-count').textContent = `${completed} / 3`;
@@ -58,7 +44,6 @@ export function createNotebook({ onChange, confirmAction }) {
           if (!experimentRow || !rows.includes(experimentRow)) experimentRow = row;
           row[key] = input.value;
           input.setAttribute('aria-invalid', String(input.value !== '' && !validObservation(input.value)));
-          save();
           notify();
         });
         td.append(input);
@@ -71,7 +56,7 @@ export function createNotebook({ onChange, confirmAction }) {
       deleteButton.innerHTML = '<svg aria-hidden="true"><use href="#icon-close"/></svg>';
       deleteButton.addEventListener('click', () => {
         rows.splice(index, 1);
-        render(); save(); notify();
+        render(); notify();
         const next = tbody.rows[Math.min(index, rows.length - 1)];
         (next?.querySelector('input') || document.querySelector('#add-row')).focus();
       });
@@ -82,21 +67,23 @@ export function createNotebook({ onChange, confirmAction }) {
   }
   document.querySelector('#add-row').addEventListener('click', () => {
     if (rows.length >= 200) { error.textContent = '이 기록장에는 200번까지 실험을 적을 수 있어요.'; return; }
-    rows.push(blankRow()); render(); save(); notify();
+    rows.push(blankRow()); render(); notify();
     tbody.lastElementChild.querySelector('input').focus();
   });
-  document.querySelector('#clear-observations').addEventListener('click', async () => {
-    const confirmed = await confirmAction('관찰 기록을 모두 지울까요?', '지금까지 적은 숫자와 발견한 점이 모두 지워져요. 지운 기록은 되돌릴 수 없어요.', '모두 지우기');
-    if (!confirmed) return;
+  function reset() {
     rows = [blankRow(), blankRow(), blankRow()];
     experimentRow = null;
     reflection.value = '';
-    render(); save(); notify();
+    render(); notify();
+  }
+  document.querySelector('#clear-observations').addEventListener('click', async () => {
+    const confirmed = await confirmAction('관찰 기록을 모두 지울까요?', '지금까지 적은 숫자와 발견한 점이 모두 지워져요. 지운 기록은 되돌릴 수 없어요.', '모두 지우기');
+    if (confirmed) reset();
   });
   reflection.maxLength = 5000;
-  reflection.addEventListener('input', save);
-  render(); notify();
+  reset();
   return {
+    reset,
     startExperiment() { experimentRow = null; },
     getRecordedValue: field => rows.includes(experimentRow) ? experimentRow[field] : '',
     putValue(field, value) {
@@ -112,7 +99,7 @@ export function createNotebook({ onChange, confirmAction }) {
       }
       experimentRow[field] = text;
       const index = rows.indexOf(experimentRow);
-      render(); save(); notify();
+      render(); notify();
       tbody.rows[index].querySelector(`[data-field="${field}"]`).classList.add('just-recorded');
       return index + 1;
     },

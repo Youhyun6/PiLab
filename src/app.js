@@ -1,9 +1,9 @@
-import { createThread } from './thread.js?v=20261209.2';
-import { createRuler } from './ruler.js?v=20261209.2';
-import { createCalculator } from './calculator.js?v=20261209.2';
-import { createNotebook } from './notebook.js?v=20261209.2';
-import { createDiscovery } from './discovery.js?v=20261209.2';
-import { CIRCLE_CENTER, DEFAULT_LENGTH, radiusFromLength, validObservation } from './math.js?v=20261209.2';
+import { createThread } from './thread.js?v=20261214.1';
+import { createRuler } from './ruler.js?v=20261214.1';
+import { createCalculator } from './calculator.js?v=20261214.1';
+import { createNotebook } from './notebook.js?v=20261214.1';
+import { createDiscovery } from './discovery.js?v=20261214.1';
+import { CIRCLE_CENTER, DEFAULT_LENGTH, radiusFromLength, validObservation } from './math.js?v=20261214.1';
 
 const $ = selector => document.querySelector(selector);
 const state = { tool: 'thread', phase: 'pull', step: 'measure', pulled: false, measured: false, calculated: false, experiment: 1, completed: 0 };
@@ -152,23 +152,27 @@ function showCalculator(trigger) {
   // Opening the calculator is guidance only; it does not fill any observations.
   if (state.phase === 'circle') { state.step = 'calculate'; updateAction(); }
 }
-function resetExperiment(increment = false) {
+function resetExperiment({ clearRecords = false } = {}) {
   setPanel('experiment');
-  notebook.startExperiment();
+  Object.assign(state, {
+    phase: 'pull', step: 'measure', pulled: false, measured: false, calculated: false,
+    experiment: clearRecords ? 1 : state.experiment + 1
+  });
+  if (clearRecords) notebook.reset();
+  else notebook.startExperiment();
   $('#experiment-svg').setAttribute('viewBox', '0 0 1000 530');
-  calculator.reset();
-  ruler.reset();
+  calculator.reset(clearRecords);
+  ruler.reset(clearRecords);
   thread.reset();
   $('.canvas-scroll').scrollLeft = 0;
-  Object.assign(state, { phase: 'pull', step: 'measure', pulled: false, measured: false, calculated: false });
-  if (increment) state.experiment++;
   $('#experiment-number').textContent = String(state.experiment).padStart(2, '0');
   lengthInput.value = DEFAULT_LENGTH;
   $('#length-output').innerHTML = `${DEFAULT_LENGTH.toFixed(1)} <span>cm</span>`;
+  $('#cut-length-output').textContent = '';
   setTool('thread');
   updateAction();
   updateRecordActions();
-  announce(increment ? '새로운 실험을 시작해요. 이전 관찰 기록은 그대로 남아 있어요.' : '지금 실험을 처음으로 되돌렸어요. 관찰 기록은 그대로예요.');
+  announce(clearRecords ? '실험과 관찰 기록을 초기화했어요.' : '새로운 실험을 시작해요. 이전 관찰 기록은 그대로 남아 있어요.');
 }
 document.querySelectorAll('.tool').forEach(button => button.addEventListener('click', async () => {
   const tool = button.dataset.tool;
@@ -187,7 +191,7 @@ document.querySelectorAll('.tool').forEach(button => button.addEventListener('cl
     else showCalculator(button);
   }
   else if (tool === 'reset') {
-    if (await confirmAction('지금 실험을 처음으로 되돌릴까요?', '실과 도구는 처음 상태로 돌아가요. 관찰 기록은 그대로 남아 있어요.', '초기화')) resetExperiment();
+    if (await confirmAction('실험을 초기화할까요?', '실과 도구가 처음 상태로 돌아가고, 관찰 기록과 발견한 점이 모두 지워져요.', '실험 초기화')) resetExperiment({ clearRecords: true });
   }
 }));
 lengthInput.addEventListener('input', () => thread.setLength(Number(lengthInput.value)));
@@ -202,7 +206,7 @@ mainAction.addEventListener('click', () => {
   } else if (state.phase === 'circle') {
     if (state.step === 'record') {
       if (state.completed >= 3) discovery.open();
-      else resetExperiment(true);
+      else resetExperiment();
     } else if (state.step === 'calculate') {
       // A closed or unfinished calculator is recoverable from the same Next button.
       if (calculator.getResult() === null) {
@@ -233,7 +237,7 @@ $('#ruler-zero').addEventListener('click', () => {
   ruler.focusEnd();
 });
 $('#ruler-hide').addEventListener('click', () => { ruler.hide(); setTool(calculator.isVisible() ? 'calculator' : 'thread'); updateAction(); document.querySelector('[data-tool="ruler"]').focus(); });
-$('#new-experiment').addEventListener('click', () => resetExperiment(true));
+$('#new-experiment').addEventListener('click', () => resetExperiment());
 const discovery = createDiscovery({ getRecords: () => notebook.getCompletedRows(), onContinue() {
   setPanel('experiment');
   mainAction.focus();

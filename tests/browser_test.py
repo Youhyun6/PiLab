@@ -16,7 +16,7 @@ from urllib.parse import urlsplit, parse_qs
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / '.tools' / 'python'))
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -357,7 +357,7 @@ try:
           measurement:document.querySelector('#measurement-output').textContent,
           calculation:document.querySelector('#calculator-result').textContent,
           stage:document.querySelector('#stage-badge').textContent,
-          records:localStorage.getItem('pilab.notebook.v1')})'''
+          records:Array.from(document.querySelectorAll('#observations input'), input => input.value)})'''
         before_pi = page.evaluate(snapshot)
         page.locator('#open-pi').click()
         page.keyboard.press('Escape')
@@ -388,9 +388,6 @@ try:
         check(page.locator('.ratio-diagram').is_visible(), 'Rule explanation illustrates three diameters and a little more')
         page.screenshot(path=str(RESULTS / 'discovery-explanation.png'), full_page=True)
         page.locator('#discovery-close').click()
-        page.reload()
-        check(page.locator('#observations tr').nth(0).locator('input').nth(0).input_value() == '18', 'Observations survive page reload')
-        check(page.locator('#reflection').input_value() == '원이 커져도 나눈 값이 비슷해요.', 'Student reflection survives page reload')
         page.locator('#observations input').first.fill('-2')
         check(page.locator('#observations input').first.get_attribute('aria-invalid') == 'true', 'Invalid notebook entry is explained without erasing it')
         check(page.locator('#completion-count').inner_text() == '2 / 3', 'Invalid rows do not count as completed experiments')
@@ -402,12 +399,30 @@ try:
         page.locator('#clear-observations').click()
         page.locator('#confirm-dialog [value="cancel"]').click()
         check(page.locator('#observations input').first.input_value() == '18.2', 'Cancelling clear preserves observations')
+        page.locator('#thread-length').fill('20')
+        page.locator('#main-action').click()
+        page.locator('#main-action').click()
+        page.wait_for_function('document.querySelector("#stage-badge").textContent === "지름 재기"')
+        page.locator('#ruler-settings summary').click()
+        page.locator('#ruler-snap').uncheck()
+        page.locator('#marker-b').fill('6')
+        page.locator('[data-tool="calculator"]').click()
+        page.keyboard.type('20/6')
+        page.keyboard.press('Enter')
+        page.locator('[data-tool="reset"]').click()
+        page.locator('#confirm-dialog [value="cancel"]').click()
+        check(page.locator('#observations input').first.input_value() == '18.2' and page.locator('#calculator').is_visible(), 'Cancelling the experiment reset preserves the notebook and active tools')
         page.locator('[data-tool="reset"]').click()
         page.locator('#confirm-action').click()
-        check(page.locator('#observations input').first.input_value() == '18.2', 'Reset preserves observations')
-        check(page.locator('#thread-length').input_value() == '10', 'Reset also restores the requested 10 cm length')
+        expect(page.locator('#completion-count')).to_have_text('0 / 3')
+        check(page.locator('#observations tr').count() == 3 and page.locator('#observations input').evaluate_all('(items)=>items.every(input=>input.value === "")'), 'Experiment reset restores the notebook to three empty rows')
+        check(page.locator('#completion-count').inner_text() == '0 / 3' and page.locator('#reflection').input_value() == '' and page.locator('#discovery-records tr').count() == 0, 'Experiment reset clears progress, reflection and comparison records')
+        check(page.locator('#thread-length').input_value() == '10' and page.locator('#experiment-number').inner_text() == '01' and page.locator('#circle-center').is_hidden() and page.locator('#thread-end').is_visible(), 'Experiment reset restores the initial thread and experiment number')
+        check(page.locator('#ruler-panel').is_hidden() and page.locator('#measurement-output').text_content() == '— cm' and page.locator('#ruler-snap').is_checked() and page.locator('#calculator').is_hidden() and page.locator('#calculator-result').text_content() == '0', 'Experiment reset restores the ruler and calculator')
+        fill_row(page, 0, ['18', '5.7', '3.16'])
         page.locator('#clear-observations').click()
         page.locator('#confirm-action').click()
+        expect(page.locator('#observations input').first).to_have_value('')
         check(page.locator('#observations input').evaluate_all('(items)=>items.every(input=>input.value === "")'), 'Confirmed clear resets observations to three empty rows')
 
         # Cancelling a running animation must not bring a stale circle back.
@@ -539,7 +554,8 @@ try:
         check(abs(float(page.locator('#calculator-result').inner_text())-3.141592653589793) < 1e-14, 'Largest circle also transfers and calculates its actual precise measurement')
         page.locator('#calculator-close').click()
 
-        recording = browser.new_page(viewport={'width':1440,'height':900}, reduced_motion='reduce')
+        recording_context = browser.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce')
+        recording = recording_context.new_page()
         recording.on('pageerror', lambda error: errors.append(str(error)))
         recording.goto(URL)
         recording.locator('#main-action').click()
@@ -589,9 +605,17 @@ try:
         recording.locator('#main-action').click()
         recording.locator('#record-circumference-button').click()
         check(recording.locator('#observations tr').nth(1).locator('input').first.input_value() == '20' and recording.locator('#observations tr').nth(2).locator('input').first.input_value() == '25', 'Starting another experiment also preserves an incomplete previous row')
+        check(recording.evaluate("localStorage.getItem('pilab.notebook.v1') === null"), 'Experiments never write to the legacy notebook store')
+        fresh = recording_context.new_page()
+        fresh.goto(URL)
+        check(fresh.locator('#observations input').first.input_value() == '' and recording.locator('#observations input').first.input_value() == '10', 'Opening another page starts a separate session without changing the first page')
+        fresh.close()
+        recording.locator('#reflection').evaluate('(field) => { field.value = "Session reflection"; field.dispatchEvent(new Event("input")); }')
+        recording.evaluate("localStorage.setItem('pilab.notebook.v1', JSON.stringify({rows: [{circumference: '30', diameter: '10', ratio: '3'}], reflection: 'Legacy reflection'}))")
         recording.reload()
-        check(recording.locator('#observations tr').nth(2).locator('input').first.input_value() == '25', 'Values inserted by recording buttons persist after reload')
-        recording.close()
+        check(recording.locator('#observations tr').count() == 3 and recording.locator('#observations input').evaluate_all('(items)=>items.every(input=>input.value === "")') and recording.locator('#reflection').input_value() == '', 'Reload starts with an empty notebook and reflection even when legacy records exist')
+        check(recording.evaluate("localStorage.getItem('pilab.notebook.v1') === null") and recording.locator('#experiment-number').inner_text() == '01' and recording.locator('#thread-length').input_value() == '10', 'Reload removes the legacy store and restores the initial experiment')
+        recording_context.close()
 
         mobile = browser.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1, is_mobile=True, has_touch=True, reduced_motion='reduce')
         phone = mobile.new_page()
@@ -646,6 +670,10 @@ try:
         check(phone.locator('#mobile-count').inner_text() == '1', 'Mobile tab shows completed observation count')
         phone.locator('#new-experiment').click()
         check(phone.locator('#workbench').is_visible(), 'New experiment returns directly to the experiment tab')
+        phone.get_by_role('button', name='실험 초기화').tap()
+        phone.locator('#confirm-action').tap()
+        expect(phone.locator('#mobile-count')).to_have_text('0')
+        check(phone.locator('#thread-length').input_value() == '10', 'Touch reset clears the mobile notebook count and restores the thread')
         # Real touch events through Chromium, with the fitted SVG coordinate map.
         phone.locator('#experiment-svg').scroll_into_view_if_needed()
         phone.evaluate("window.cancelledDrags = 0; document.querySelector('#thread-end').addEventListener('pointercancel', () => window.cancelledDrags++)")

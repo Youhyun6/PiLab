@@ -7,8 +7,8 @@
   <meta name="description" content="실을 뽑고, 원을 만들고, 직접 재 보는 수학 실험실.">
   <title>PiLab · Pi 발견하기</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=20261209.2">
-  <script type="module" src="./src/app.js?v=20261209.2"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261214.1">
+  <script type="module" src="./src/app.js?v=20261214.1"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -53,7 +53,7 @@
         <button class="tool" data-tool="ruler" aria-pressed="false" aria-controls="ruler-panel"><svg><use href="#icon-ruler"/></svg><span>자</span></button>
         <button class="tool" data-tool="calculator" aria-pressed="false" aria-controls="calculator"><svg><use href="#icon-calculator"/></svg><span>계산기</span></button>
         <span class="tool-divider"></span>
-        <button class="tool" data-tool="reset" title="현재 실험 초기화"><svg><use href="#icon-reset"/></svg><span>초기화</span></button>
+        <button class="tool" data-tool="reset"><svg><use href="#icon-reset"/></svg><span>실험 초기화</span></button>
       </nav>
 
       <section class="workbench" id="workbench" tabindex="-1" aria-label="실험대">
@@ -140,7 +140,7 @@
       <aside class="notebook" id="notebook" aria-labelledby="notebook-title">
         <div class="notebook-heading">
           <h2 id="notebook-title"><svg class="icon"><use href="#icon-book"/></svg>관찰 기록</h2>
-          <span id="storage-status" class="storage-status" role="status">자동 저장</span>
+          <span class="storage-status">이 페이지에서만 유지</span>
         </div>
         <div class="discovery-launcher">
           <button id="open-discovery" class="discovery-button">규칙 찾기 <span id="completion-count">0 / 3</span></button>
@@ -178,7 +178,7 @@
       <div class="comparison-wrap"><table class="comparison-table"><thead><tr><th>실험</th><th>원주 (cm)</th><th>지름 (cm)</th><th>원주 ÷ 지름</th></tr></thead><tbody id="discovery-records"></tbody></table></div>
       <p class="discovery-question">원의 크기는 달라졌는데, 나눈 값은 어떤가요?</p>
       <label for="reflection">내가 발견한 점</label>
-      <textarea id="reflection" rows="2" placeholder="비슷한 점이나 다른 점을 적어 보세요."></textarea>
+      <textarea id="reflection" rows="2" autocomplete="off" placeholder="비슷한 점이나 다른 점을 적어 보세요."></textarea>
       <button id="reveal-rule" class="primary-button">발견한 규칙 확인하기</button>
     </div>
     <div id="rule-reveal" class="rule-reveal" hidden tabindex="-1"></div>

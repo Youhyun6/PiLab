@@ -56,12 +56,11 @@ python -m http.server 8000 --bind 127.0.0.1
 
 ## 기록 저장과 초기화
 
-- **새로운 실험**: 실과 도구를 초기 상태로 돌리고 실험 번호를 늘립니다. 기록은 남습니다.
-- **초기화**: 확인 창을 거쳐 현재 실험만 되돌립니다. 기록과 실험 번호는 남습니다.
+- **새로운 실험**: 실과 도구를 초기 상태로 돌리고 실험 번호를 늘립니다. 같은 페이지에서 진행한 실험 기록은 계속 쌓입니다.
+- **실험 초기화**: 확인하면 기록표와 내가 발견한 점을 비우고, 실험 번호와 실, 원, 자, 계산기를 처음 상태로 돌립니다.
 - **기록 지우기**: 별도의 확인 후 숫자와 내가 발견한 점을 지웁니다.
 - 각 행의 삭제 버튼은 해당 행만 삭제합니다.
-- 기록은 브라우저 `localStorage`의 `pilab.notebook.v1` 키에 저장됩니다. 서버로 보내지 않습니다. 같은 브라우저·같은 주소에서 새로고침해도 남습니다.
-- 다른 기기나 브라우저에는 동기화되지 않습니다. 시크릿 모드 종료나 브라우저 데이터 삭제 시 사라질 수 있습니다. 저장이 막히면 화면에 안내하고 현재 창에서 실험은 계속됩니다.
+- 기록은 페이지를 열어 둔 동안 브라우저 메모리에 보관합니다. 페이지를 새로 열거나 새로고침하면 빈 기록표에서 시작합니다. 기존 `localStorage`의 Pi Lab 기록은 페이지를 열 때 삭제합니다.
 
 ## 파일 구성과 주요 함수
 
@@ -69,13 +68,13 @@ python -m http.server 8000 --bind 127.0.0.1
 | --- | --- |
 | `index.html` | 실험대, SVG, 도구 모음, 관찰표, 도움말과 확인 창의 구조. 아이콘과 실타래도 직접 작성한 SVG입니다. |
 | `styles.css` | 색상·글꼴·간격, 반응형 배치, 포커스 표시, 계산기와 자의 모양. 맨 위의 CSS 변수로 색을 바꿉니다. |
-| `src/app.js` | 앱을 연결하는 시작점. `state`는 단계와 선택 도구를 관리합니다. `updateGuide()`는 단계 안내, `updateAction()`은 주 버튼, `resetExperiment()`는 기록을 건드리지 않는 재시작, `confirmAction()`은 확인 창입니다. |
+| `src/app.js` | 앱을 연결하는 시작점. `state`는 단계와 선택 도구를 관리합니다. `updateGuide()`는 단계 안내, `updateAction()`은 주 버튼, `resetExperiment()`는 새로운 실험과 전체 초기화, `confirmAction()`은 확인 창입니다. |
 | `src/math.js` | 화면과 독립적인 수학. `cmToPx()`/`pxToCm()`는 단위 변환, `threadArc()`는 길이가 일정한 호, `svgPoint()`/`toRulerLocal()`은 좌표 변환, `constrainRuler()`는 도구가 화면 안에 머물게 하는 범위 계산, `calculate()`는 안전한 사칙연산, `validObservation()`은 숫자 검증입니다. |
 | `src/thread.js` | `createThread()`가 실을 관리합니다. `setLength()`는 길이 조절, `cut()`은 잘라 고정하기, `makeCircle()`은 원으로 구부리기, `reset()`은 애니메이션 취소와 원상복구입니다. |
 | `src/animation.js` | `animate()`가 프레임과 취소를 관리합니다. `easeInOut()`이 부드러운 속도 변화를 만듭니다. |
 | `src/ruler.js` | `createRuler()`가 SVG 자와 입력 칸을 만듭니다. `startDrag()`는 이동·회전·표시 드래그 시작, `render()`는 자·눈금·측정값·중심 안내를 함께 갱신합니다. `positionBubble()`은 측정값을 자 옆에 배치하고 화면 경계를 벗어나지 않게 합니다. |
 | `src/calculator.js` | `createCalculator()`가 떠 있는 계산기를 만듭니다. `enter()`는 버튼과 키보드 입력, `place()`는 위치 제한, `show()`/`hide()`는 열기·닫기와 포커스 복원입니다. |
-| `src/notebook.js` | `createNotebook()`은 빈 표로 시작하거나 저장된 기록을 읽습니다. `render()`는 편집 가능한 행, `save()`는 저장, `notify()`는 숫자 검증과 완성한 행 수를 갱신합니다. |
+| `src/notebook.js` | `createNotebook()`은 기록을 페이지 메모리에서 관리합니다. `reset()`은 빈 표를 만들고, `render()`는 편집 가능한 행을 표시하며, `notify()`는 숫자 검증과 완성한 행 수를 갱신합니다. |
 | `src/discovery.js` | `createDiscovery()`는 기록 비교와 발견 설명을 관리합니다. `renderRecords()`는 학생이 입력한 값을 그대로 보여 주고, `update()`는 기록 개수와 공개 조건, `open()`은 같은 페이지의 발견 창을 관리합니다. 설명 그림은 확인 버튼을 눌러야 생성됩니다. |
 | `assets/favicon.svg` | 브라우저 탭 아이콘. 외부 요청 없이 불러옵니다. |
 | `.nojekyll` | GitHub Pages에서 정적 파일을 그대로 제공하도록 합니다. |
@@ -169,4 +168,4 @@ git push -u origin main
 
 별도의 빌드 명령은 없습니다. 이후 `main`에 변경 사항을 push하면 설정된 배포가 다시 실행됩니다. GitHub Free에서는 공개 저장소에서 Pages를 사용할 수 있습니다. 자세한 절차는 [GitHub 공식 배포 설정 문서](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)를 참고하세요.
 
-정적 파일의 캐시가 서로 다른 버전으로 섞이지 않도록 스타일시트와 모든 JavaScript 모듈 URL에 같은 `v` 값을 붙입니다. 현재 값은 `20261209.2`입니다. 수정본을 배포할 때는 `index.html`의 URL과 `src/*.js`의 import URL에 있는 버전 값을 함께 바꾸고 HTML·CSS·JavaScript를 같이 올리세요. 저장된 관찰 기록은 이 버전 값과 관계없이 유지됩니다.
+정적 파일의 캐시가 서로 다른 버전으로 섞이지 않도록 스타일시트와 모든 JavaScript 모듈 URL에 같은 `v` 값을 붙입니다. 현재 값은 `20261214.1`입니다. 수정본을 배포할 때는 `index.html`의 URL과 `src/*.js`의 import URL에 있는 버전 값을 함께 바꾸고 HTML·CSS·JavaScript를 같이 올리세요.

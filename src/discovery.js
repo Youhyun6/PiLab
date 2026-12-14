@@ -3,6 +3,7 @@ export function createDiscovery({ getRecords, onContinue }) {
   const dialog = document.querySelector('#discovery-dialog');
   const pending = document.querySelector('#discovery-pending');
   const questions = document.querySelector('#discovery-questions');
+  const tbody = document.querySelector('#discovery-records');
   const reveal = document.querySelector('#rule-reveal');
   const revealButton = document.querySelector('#reveal-rule');
   const title = document.querySelector('#discovery-title');
@@ -10,7 +11,6 @@ export function createDiscovery({ getRecords, onContinue }) {
   let revealed = false;
 
   function renderRecords() {
-    const tbody = document.querySelector('#discovery-records');
     tbody.replaceChildren();
     getRecords().forEach((row, index) => {
       const tr = document.createElement('tr');
@@ -25,7 +25,11 @@ export function createDiscovery({ getRecords, onContinue }) {
 
   function update(count) {
     completed = count;
-    if (count < 3) { revealed = false; reveal.replaceChildren(); }
+    if (count < 3) {
+      revealed = false;
+      reveal.replaceChildren();
+      tbody.replaceChildren();
+    }
     pending.hidden = count >= 3;
     questions.hidden = count < 3 || revealed;
     reveal.hidden = !revealed;
